@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to PowerPoint Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Text to PowerPoint Generator</h1>
+            <p class="subtitle">Transform your text into professionally styled presentations with AI</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Step 1: Text Input -->
+            <section class="step-section" id="step-input">
+                <div class="step-header">
+                    <span class="step-number">1</span>
+                    <h2>Input Your Content</h2>
+                </div>
+                <div class="input-group">
+                    <label for="text-input" class="form-label">Paste your text, markdown, or prose here:</label>
+                    <textarea 
+                        id="text-input" 
+                        class="form-control text-area" 
+                        placeholder="Paste your content here... This can be a research paper, meeting notes, product description, or any long-form text that you want to convert into slides."
+                        rows="8"
+                    ></textarea>
+                    <div class="character-count">
+                        <span id="char-count">0</span> characters
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="guidance-input" class="form-label">
+                        Presentation Guidance <span class="optional">(Optional)</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="guidance-input" 
+                        class="form-control" 
+                        placeholder="e.g., 'Turn into an investor pitch deck' or 'Create a technical training presentation'"
+                    >
+                    <div class="guidance-examples">
+                        <span class="example-label">Examples:</span>
+                        <div class="examples-list">
+                            <button type="button" class="example-btn" data-text="Turn into an investor pitch deck">Investor Pitch</button>
+                            <button type="button" class="example-btn" data-text="Create a technical training presentation">Technical Training</button>
+                            <button type="button" class="example-btn" data-text="Format as a project proposal">Project Proposal</button>
+                            <button type="button" class="example-btn" data-text="Design for educational audience">Educational</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: API Configuration -->
+            <section class="step-section" id="step-api">
+                <div class="step-header">
+                    <span class="step-number">2</span>
+                    <h2>Configure AI Provider</h2>
+                </div>
+                
+                <div class="api-selection">
+                    <label class="form-label">Choose your AI provider:</label>
+                    <div class="provider-tabs">
+                        <button type="button" class="provider-tab active" data-provider="openai">
+                            <span class="provider-name">OpenAI</span>
+                            <span class="provider-models">GPT-4, GPT-3.5</span>
+                        </button>
+                        <button type="button" class="provider-tab" data-provider="anthropic">
+                            <span class="provider-name">Anthropic</span>
+                            <span class="provider-models">Claude-3</span>
+                        </button>
+                        <button type="button" class="provider-tab" data-provider="gemini">
+                            <span class="provider-name">Google Gemini</span>
+                            <span class="provider-models">Gemini Pro</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="api-key" class="form-label">
+                        API Key
+                        <span class="security-note">🔒 Not stored or logged</span>
+                    </label>
+                    <input 
+                        type="password" 
+                        id="api-key" 
+                        class="form-control" 
+                        placeholder="Enter your API key here..."
+                    >
+                    <div class="api-help">
+                        <span id="api-help-text">Get your OpenAI API key from platform.openai.com</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Template Upload -->
+            <section class="step-section" id="step-template">
+                <div class="step-header">
+                    <span class="step-number">3</span>
+                    <h2>Upload Template</h2>
+                </div>
+                
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-content">
+                        <div class="upload-icon">📎</div>
+                        <h3>Drop your PowerPoint template here</h3>
+                        <p>or <button type="button" class="upload-browse-btn" id="browse-btn">browse files</button></p>
+                        <div class="upload-formats">Supports .pptx and .potx files</div>
+                    </div>
+                    <input type="file" id="template-file" accept=".pptx,.potx" hidden>
+                </div>
+
+                <div class="uploaded-file" id="uploaded-file" style="display: none;">
+                    <div class="file-info">
+                        <span class="file-icon">📄</span>
+                        <div class="file-details">
+                            <div class="file-name" id="file-name"></div>
+                            <div class="file-size" id="file-size"></div>
+                        </div>
+                        <button type="button" class="remove-file-btn" id="remove-file">×</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 4: Generation -->
+            <section class="step-section" id="step-generate">
+                <div class="step-header">
+                    <span class="step-number">4</span>
+                    <h2>Generate Presentation</h2>
+                </div>
+                
+                <div class="generation-controls">
+                    <button type="button" class="btn btn--primary btn--lg" id="generate-btn" disabled>
+                        <span class="btn-text">Generate Presentation</span>
+                        <span class="btn-spinner" style="display: none;">⏳</span>
+                    </button>
+                </div>
+
+                <!-- Progress Section -->
+                <div class="progress-section" id="progress-section" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-status" id="progress-status">Initializing...</div>
+                    <div class="progress-details" id="progress-details"></div>
+                </div>
+
+                <!-- Error Display -->
+                <div class="error-message" id="error-message" style="display: none;">
+                    <div class="error-content">
+                        <span class="error-icon">⚠️</span>
+                        <div class="error-text" id="error-text"></div>
+                    </div>
+                    <button type="button" class="btn btn--outline btn--sm" id="retry-btn">Try Again</button>
+                </div>
+            </section>
+
+            <!-- Step 5: Download -->
+            <section class="step-section" id="step-download" style="display: none;">
+                <div class="step-header">
+                    <span class="step-number">5</span>
+                    <h2>Download Your Presentation</h2>
+                </div>
+                
+                <div class="download-section">
+                    <div class="success-message">
+                        <span class="success-icon">✅</span>
+                        <h3>Presentation Generated Successfully!</h3>
+                        <p id="slides-count">Created presentation with X slides</p>
+                    </div>
+                    
+                    <div class="download-actions">
+                        <button type="button" class="btn btn--primary btn--lg" id="download-btn">
+                            <span>📥 Download Presentation</span>
+                        </button>
+                        <button type="button" class="btn btn--outline" id="start-over-btn">
+                            <span>🔄 Create Another</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2025 Text to PowerPoint Generator. Made with ❤️ for better presentations.</p>
+        </footer>
+    </div>
+
+    <!-- Include PptxGenJS from CDN -->
+    <script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs/dist/pptxgen.bundle.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
